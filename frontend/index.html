@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee Attendance System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0D0F1A;
+            --surface: #141624;
+            --surface2: #1C1F35;
+            --border: #252840;
+            --accent: #E94560;
+            --accent2: #4F6EF7;
+            --green: #2ECC71;
+            --red: #E74C3C;
+            --text: #E8EAF6;
+            --muted: #7B7FA8;
+            --mono: 'Space Mono', monospace;
+            --sans: 'DM Sans', sans-serif;
+        }
+
+        html {
+            font-size: 14px
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--sans);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, .012) 2px, rgba(255, 255, 255, .012) 4px);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        header {
+            position: relative;
+            padding: 28px 36px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #0D0F1A 0%, #141230 100%)
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--accent);
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(233, 69, 96, .4)
+        }
+
+        .logo-text h1 {
+            font-family: var(--mono);
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text)
+        }
+
+        .logo-text p {
+            font-size: .75rem;
+            color: var(--muted);
+            letter-spacing: 1px;
+            margin-top: 2px
+        }
+
+        .header-time {
+            font-family: var(--mono);
+            font-size: .8rem;
+            color: var(--muted);
+            text-align: right
+        }
+
+        .header-time span {
+            display: block;
+            font-size: 1.3rem;
+            color: var(--text);
+            letter-spacing: 2px
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            align-items: start
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: sticky;
+            top: 24px
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            transition: border-color .2s
+        }
+
+        .card:hover {
+            border-color: var(--accent2)
+        }
+
+        .card-title {
+            font-family: var(--mono);
+            font-size: .7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .card-title::before {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--accent)
+        }
+
+        label {
+            display: block;
+            font-size: .72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        /* SEARCHABLE DROPDOWN */
+        .ss-wrap {
+            position: relative;
+            margin-bottom: 14px
+        }
+
+        .ss-input {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 36px 10px 12px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: .88rem;
+            outline: none;
+            cursor: text;
+            transition: border-color .15s
+        }
+
+        .ss-input:focus {
+            border-color: var(--accent2);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, .15)
+        }
+
+        .ss-input::placeholder {
+            color: var(--muted)
+        }
+
+        .ss-arrow {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            font-size: .7rem;
+            transition: transform .2s
+        }
+
+        .ss-wrap.open .ss-arrow {
+            transform: translateY(-50%) rotate(180deg)
+        }
+
+        .ss-clear {
+            display: none;
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: .85rem;
+            line-height: 1;
+            padding: 2px 5px
+        }
+
+        .ss-clear:hover {
+            color: var(--accent)
+        }
+
+        .ss-wrap.has-value .ss-clear {
+            display: block
+        }
+
+        .ss-wrap.has-value .ss-arrow {
+            right: 10px
+        }
+
+        .ss-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: var(--surface2);
+            border: 1px solid var(--accent2);
+            border-radius: 8px;
+            max-height: 230px;
+            overflow-y: auto;
+            z-index: 200;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .4)
+        }
+
+        .ss-wrap.open .ss-dropdown {
+            display: block
+        }
+
+        .ss-dropdown::-webkit-scrollbar {
+            width: 4px
+        }
+
+        .ss-dropdown::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px
+        }
+
+        .dd-opt {
+            padding: 10px 14px;
+            cursor: pointer;
+            font-size: .85rem;
+            color: var(--text);
+            border-bottom: 1px solid rgba(37, 40, 64, .5);
+            transition: background .1s;
+            display: flex;
+            flex-direction: column;
+            gap: 2px
+        }
+
+        .dd-opt:last-child {
+            border-bottom: none
+        }
+
+        .dd-opt:hover,
+        .dd-opt.focused {
+            background: rgba(79, 110, 247, .15)
+        }
+
+        .dd-opt.selected {
+            background: rgba(79, 110, 247, .2)
+        }
+
+        .dd-name {
+            font-weight: 600
+        }
+
+        .dd-desig {
+            font-size: .7rem;
+            color: var(--muted);
+            font-family: var(--mono);
+            letter-spacing: .5px
+        }
+
+        .dd-empty {
+            padding: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: .78rem;
+            font-family: var(--mono);
+            letter-spacing: 1px
+        }
+
+        input[type="date"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text);
+            font-family: var(--sans);
+            font-size: .88rem;
+            outline: none;
+            margin-bottom: 14px;
+            cursor: pointer;
+            transition: border-color .15s;
+            -webkit-appearance: none;
+            appearance: none
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--accent2);
+            box-shadow: 0 0 0 3px rgba(79, 110, 247, .15)
+        }
+
+        .period-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px
+        }
+
+        .period-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 0;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .72rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all .15s;
+            text-align: center
+        }
+
+        .period-btn:hover {
+            border-color: var(--accent2);
+            color: var(--text)
+        }
+
+        .period-btn.active {
+            background: var(--accent2);
+            border-color: var(--accent2);
+            color: #fff;
+            box-shadow: 0 0 14px rgba(79, 110, 247, .35)
+        }
+
+        .custom-dates {
+            display: none
+        }
+
+        .custom-dates.show {
+            display: block
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-family: var(--mono);
+            font-size: .78rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all .2s;
+            font-weight: 700
+        }
+
+        .btn-primary {
+            background: var(--accent2);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(79, 110, 247, .35)
+        }
+
+        .btn-primary:hover {
+            background: #3D5BF0;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px rgba(79, 110, 247, .5)
+        }
+
+        .btn-download {
+            background: transparent;
+            border: 1px solid var(--green);
+            color: var(--green)
+        }
+
+        .btn-download:hover {
+            background: var(--green);
+            color: #0D0F1A;
+            box-shadow: 0 0 20px rgba(46, 204, 113, .3)
+        }
+
+        .dl-type-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .dl-type-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 0;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all .15s;
+            text-align: center
+        }
+
+        .dl-type-btn.active {
+            background: rgba(46, 204, 113, .15);
+            border-color: var(--green);
+            color: var(--green)
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 16px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px
+        }
+
+        .stat-card.s-total::after {
+            background: var(--accent2)
+        }
+
+        .stat-card.s-in::after {
+            background: var(--green)
+        }
+
+        .stat-card.s-out::after {
+            background: var(--red)
+        }
+
+        .stat-card.s-unique::after {
+            background: var(--accent)
+        }
+
+        .stat-label {
+            font-size: .68rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px
+        }
+
+        .stat-value {
+            font-family: var(--mono);
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1
+        }
+
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden
+        }
+
+        .table-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2)
+        }
+
+        .table-header-left {
+            font-family: var(--mono);
+            font-size: .75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .table-header-left span {
+            color: var(--text);
+            margin-left: 8px;
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: .7rem
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 4px;
+            background: var(--bg);
+            border-radius: 8px;
+            padding: 3px
+        }
+
+        .view-btn {
+            background: none;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all .15s
+        }
+
+        .view-btn.active {
+            background: var(--surface2);
+            color: var(--text)
+        }
+
+        .table-scroll {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem
+        }
+
+        thead th {
+            background: var(--surface2);
+            padding: 11px 16px;
+            text-align: left;
+            font-family: var(--mono);
+            font-size: .66rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(37, 40, 64, .5);
+            transition: background .1s
+        }
+
+        tbody tr:hover {
+            background: rgba(79, 110, 247, .06)
+        }
+
+        tbody td {
+            padding: 11px 16px;
+            color: var(--text);
+            white-space: nowrap
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-family: var(--mono);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: 1px
+        }
+
+        .badge-in {
+            background: rgba(46, 204, 113, .15);
+            color: #2ECC71
+        }
+
+        .badge-out {
+            background: rgba(231, 76, 60, .15);
+            color: #E74C3C
+        }
+
+        .badge-in::before {
+            content: '▲';
+            font-size: .6rem
+        }
+
+        .badge-out::before {
+            content: '▼';
+            font-size: .6rem
+        }
+
+        .cam-badge {
+            background: var(--border);
+            color: var(--muted);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: .68rem
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted)
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+            opacity: .4
+        }
+
+        .empty-state p {
+            font-size: .85rem
+        }
+
+        .loading-row td {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: .75rem;
+            letter-spacing: 2px
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        .loading-row td {
+            animation: pulse 1.2s infinite
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--surface2);
+            border: 1px solid var(--green);
+            color: var(--green);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-family: var(--mono);
+            font-size: .78rem;
+            letter-spacing: 1px;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all .3s ease;
+            z-index: 999;
+            box-shadow: 0 0 24px rgba(46, 204, 113, .2)
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1
+        }
+
+        @media(max-width:900px) {
+            main {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                position: static
+            }
+
+            .stats-strip {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-block">
+            <div class="logo-icon">📡</div>
+            <div class="logo-text">
+                <h1>AttendanceOS</h1>
+                <p>Employee Tracking Dashboard</p>
+            </div>
+        </div>
+        <div class="header-time">
+            <p>Current Time</p><span id="clock">--:--:--</span>
+        </div>
+    </header>
+
+    <main>
+        <aside class="sidebar">
+            <div class="card">
+                <div class="card-title">Filter</div>
+                <label>Employee</label>
+                <div class="ss-wrap" id="ssWrap">
+                    <input type="text" class="ss-input" id="ssInput" placeholder="Search employee..."
+                        autocomplete="off" />
+                    <button class="ss-clear" id="ssClear" title="Clear">✕</button>
+                    <span class="ss-arrow">▾</span>
+                    <div class="ss-dropdown" id="ssDropdown"></div>
+                </div>
+                <input type="hidden" id="ssValue" value="all" />
+
+                <label>Time Period</label>
+                <div class="period-grid">
+                    <button class="period-btn active" data-p="today">Today</button>
+                    <button class="period-btn" data-p="week">This Week</button>
+                    <button class="period-btn" data-p="month">This Month</button>
+                    <button class="period-btn" data-p="custom">Custom</button>
+                </div>
+                <div class="custom-dates" id="customDates">
+                    <label>From</label><input type="date" id="dateFrom" />
+                    <label>To</label><input type="date" id="dateTo" />
+                </div>
+                <button class="btn btn-primary" id="btnLoad">⟳ &nbsp;Load Records</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Export to Excel</div>
+                <label>Report Type</label>
+                <div class="dl-type-row">
+                    <button class="dl-type-btn active" data-t="detailed">Detailed</button>
+                    <button class="dl-type-btn" data-t="summary">Summary</button>
+                </div>
+                <button class="btn btn-download" id="btnDownload">↓ &nbsp;Download .xlsx</button>
+            </div>
+
+            <div class="card" style="border-color:rgba(233,69,96,.3)">
+                <div class="card-title">Legend</div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem">
+                    <div style="display:flex;align-items:center;gap:10px"><span class="badge badge-in">IN</span><span
+                            style="color:var(--muted)">Entry through IN camera</span></div>
+                    <div style="display:flex;align-items:center;gap:10px"><span class="badge badge-out">OUT</span><span
+                            style="color:var(--muted)">Exit through OUT camera</span></div>
+                </div>
+            </div>
+        </aside>
+
+        <section>
+            <div class="stats-strip">
+                <div class="stat-card s-total">
+                    <div class="stat-label">Total Records</div>
+                    <div class="stat-value" id="statTotal">–</div>
+                </div>
+                <div class="stat-card s-in">
+                    <div class="stat-label">Check-Ins</div>
+                    <div class="stat-value" id="statIn">–</div>
+                </div>
+                <div class="stat-card s-out">
+                    <div class="stat-label">Check-Outs</div>
+                    <div class="stat-value" id="statOut">–</div>
+                </div>
+                <div class="stat-card s-unique">
+                    <div class="stat-label">Unique Employees</div>
+                    <div class="stat-value" id="statUnique">–</div>
+                </div>
+            </div>
+            <div class="table-card">
+                <div class="table-header">
+                    <div class="table-header-left">Records <span id="rowCount">0</span></div>
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-v="detailed">Detailed</button>
+                        <button class="view-btn" data-v="summary">Summary</button>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table id="detailedTable">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Designation</th>
+                                <th>Status</th>
+                                <th>Camera</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detailedBody">
+                            <tr class="loading-row">
+                                <td colspan="6">CLICK LOAD RECORDS TO BEGIN</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table id="summaryTable" style="display:none">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Designation</th>
+                                <th>Date</th>
+                                <th>First IN</th>
+                                <th>Last OUT</th>
+                                <th>IN Count</th>
+                                <th>OUT Count</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryBody">
+                            <tr class="loading-row">
+                                <td colspan="7">CLICK LOAD RECORDS TO BEGIN</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="toast">✓ Download started</div>
+
+    <script>
+        // CLOCK
+        setInterval(() => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour12: false }) }, 1000);
+        document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+        // STATE
+        let currentPeriod = 'today', currentView = 'detailed', currentDlType = 'detailed';
+        let allEmployees = [];
+
+        // SEARCHABLE DROPDOWN
+        const ssWrap = document.getElementById('ssWrap');
+        const ssInput = document.getElementById('ssInput');
+        const ssDropdown = document.getElementById('ssDropdown');
+        const ssValue = document.getElementById('ssValue');
+        const ssClear = document.getElementById('ssClear');
+
+        function hl(text, q) {
+            if (!q) return text;
+            return text.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'),
+                '<mark style="background:rgba(79,110,247,.35);color:var(--text);border-radius:2px">$1</mark>');
+        }
+
+        function renderDD(q) {
+            q = (q || '').toLowerCase().trim();
+            const list = allEmployees.filter(e => e.name.toLowerCase().includes(q) || e.designation.toLowerCase().includes(q));
+            let html = '';
+            if (q === '') html += `<div class="dd-opt ${ssValue.value === 'all' ? 'selected' : ''}" data-id="all" data-label="All Employees" data-desig=""><span class="dd-name">All Employees</span><span class="dd-desig">Show everyone</span></div>`;
+            if (!list.length && q !== '') { html += '<div class="dd-empty">NO RESULTS</div>'; }
+            else html += list.map(e => `<div class="dd-opt ${ssValue.value == e.id ? 'selected' : ''}" data-id="${e.id}" data-label="${e.name}" data-desig="${e.designation}"><span class="dd-name">${hl(e.name, q)}</span><span class="dd-desig">${hl(e.designation, q)}</span></div>`).join('');
+            ssDropdown.innerHTML = html;
+            ssDropdown.querySelectorAll('.dd-opt').forEach(o => o.addEventListener('mousedown', ev => { ev.preventDefault(); pick(o.dataset.id, o.dataset.label); }));
+        }
+
+        function pick(id, label) {
+            ssValue.value = id;
+            ssInput.value = id === 'all' ? '' : label;
+            id === 'all' ? ssWrap.classList.remove('has-value') : ssWrap.classList.add('has-value');
+            ssWrap.classList.remove('open');
+        }
+
+        ssInput.addEventListener('focus', () => { ssWrap.classList.add('open'); renderDD(ssInput.value); });
+        ssInput.addEventListener('input', () => {
+            ssWrap.classList.add('open');
+            if (ssInput.value.trim() === '') { ssValue.value = 'all'; ssWrap.classList.remove('has-value'); }
+            renderDD(ssInput.value);
+        });
+        ssInput.addEventListener('keydown', e => {
+            if (e.key === 'Escape') { ssWrap.classList.remove('open'); ssInput.blur(); }
+            if (e.key === 'Enter') { const f = ssDropdown.querySelector('.dd-opt.focused') || ssDropdown.querySelector('.dd-opt'); if (f) pick(f.dataset.id, f.dataset.label); }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const opts = [...ssDropdown.querySelectorAll('.dd-opt')];
+                const cur = ssDropdown.querySelector('.dd-opt.focused');
+                const idx = cur ? opts.indexOf(cur) : -1;
+                opts.forEach(o => o.classList.remove('focused'));
+                const nxt = e.key === 'ArrowDown' ? opts[Math.min(idx + 1, opts.length - 1)] : opts[Math.max(idx - 1, 0)];
+                if (nxt) { nxt.classList.add('focused'); nxt.scrollIntoView({ block: 'nearest' }); }
+            }
+        });
+        ssClear.addEventListener('click', () => { ssValue.value = 'all'; ssInput.value = ''; ssWrap.classList.remove('has-value'); ssInput.focus(); renderDD(''); });
+        document.addEventListener('click', e => { if (!ssWrap.contains(e.target)) ssWrap.classList.remove('open'); });
+
+        // LOAD EMPLOYEES
+        async function loadEmployees() {
+            const res = await fetch('/api/employees');
+            allEmployees = await res.json();
+            renderDD('');
+        }
+
+        // PERIOD
+        document.querySelectorAll('.period-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); currentPeriod = btn.dataset.p;
+            document.getElementById('customDates').classList.toggle('show', currentPeriod === 'custom');
+        }));
+
+        // VIEW
+        document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); currentView = btn.dataset.v;
+            document.getElementById('detailedTable').style.display = currentView === 'detailed' ? '' : 'none';
+            document.getElementById('summaryTable').style.display = currentView === 'summary' ? '' : 'none';
+        }));
+
+        // DL TYPE
+        document.querySelectorAll('.dl-type-btn').forEach(btn => btn.addEventListener('click', () => {
+            document.querySelectorAll('.dl-type-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); currentDlType = btn.dataset.t;
+        }));
+
+        function buildParams() {
+            const p = new URLSearchParams({ emp_id: ssValue.value, period: currentPeriod });
+            if (currentPeriod === 'custom') { p.set('from', document.getElementById('dateFrom').value); p.set('to', document.getElementById('dateTo').value); }
+            return p;
+        }
+
+        async function loadData() {
+            const tb = document.getElementById('detailedBody'), sb = document.getElementById('summaryBody');
+            tb.innerHTML = '<tr class="loading-row"><td colspan="6">LOADING...</td></tr>';
+            sb.innerHTML = '<tr class="loading-row"><td colspan="7">LOADING...</td></tr>';
+            const p = buildParams();
+            const [dr, sr] = await Promise.all([fetch('/api/logs?' + p), fetch('/api/summary?' + p)]);
+            const det = await dr.json(), sum = await sr.json();
+            const rows = det.rows;
+            const inR = rows.filter(r => r.status === 'IN'), outR = rows.filter(r => r.status === 'OUT');
+            document.getElementById('statTotal').textContent = rows.length;
+            document.getElementById('statIn').textContent = inR.length;
+            document.getElementById('statOut').textContent = outR.length;
+            document.getElementById('statUnique').textContent = new Set(rows.map(r => r.name)).size;
+            document.getElementById('rowCount').textContent = rows.length;
+            tb.innerHTML = rows.length ? rows.map(r => `<tr><td><strong>${r.name}</strong></td><td style="color:var(--muted)">${r.designation}</td><td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td><td><span class="cam-badge">CAM ${r.camera_id}</span></td><td style="font-family:var(--mono);font-size:.78rem">${r.log_date}</td><td style="font-family:var(--mono);font-size:.78rem;color:var(--accent2)">${r.log_time}</td></tr>`).join('') : `<tr><td colspan="6"><div class="empty-state"><div class="icon">📭</div><p>No records found</p></div></td></tr>`;
+            const srows = sum.rows;
+            sb.innerHTML = srows.length ? srows.map(r => `<tr><td><strong>${r.name}</strong></td><td style="color:var(--muted)">${r.designation}</td><td style="font-family:var(--mono);font-size:.78rem">${r.log_date}</td><td style="font-family:var(--mono);font-size:.78rem;color:var(--green)">${r.first_in ? r.first_in.slice(11, 19) : '—'}</td><td style="font-family:var(--mono);font-size:.78rem;color:var(--red)">${r.last_out ? r.last_out.slice(11, 19) : '—'}</td><td style="text-align:center;font-family:var(--mono)">${r.in_count}</td><td style="text-align:center;font-family:var(--mono)">${r.out_count}</td></tr>`).join('') : `<tr><td colspan="7"><div class="empty-state"><div class="icon">📭</div><p>No records found</p></div></td></tr>`;
+        }
+
+        document.getElementById('btnLoad').addEventListener('click', loadData);
+        document.getElementById('btnDownload').addEventListener('click', () => {
+            const p = buildParams(); p.set('type', currentDlType);
+            window.location.href = '/api/download?' + p;
+            const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000);
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateFrom').value = today;
+        document.getElementById('dateTo').value = today;
+        loadEmployees();
+    </script>
+</body>
+
+</html>

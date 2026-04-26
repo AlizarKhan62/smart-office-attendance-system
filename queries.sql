@@ -1,0 +1,27 @@
+USE employee_tracking;
+-- CREATE TABLE employees (
+--     id INT PRIMARY KEY,
+--     name VARCHAR(100) NOT NULL,
+--     designation VARCHAR(100) NOT NULL,
+--     status ENUM('ACTIVE','INACTIVE') DEFAULT 'ACTIVE',
+--     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-- );
+-- CREATE TABLE cameras (
+--     id INT AUTO_INCREMENT PRIMARY KEY,
+--     camera_name VARCHAR(50) NOT NULL,
+--     type ENUM('IN','OUT') NOT NULL
+-- );
+-- INSERT INTO cameras (camera_name, type)
+-- VALUES 
+-- ('IN_CAMERA', 'IN'),
+-- ('OUT_CAMERA', 'OUT');
+-- CREATE TABLE attendance_logs (
+--     id INT AUTO_INCREMENT PRIMARY KEY,
+--     employee_id INT NOT NULL,
+--     camera_id INT NOT NULL,
+--     status ENUM('IN','OUT') NOT NULL,
+--     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+--     
+--     FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+--     FOREIGN KEY (camera_id) REFERENCES cameras(id)
+-- );
